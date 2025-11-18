@@ -29,12 +29,13 @@ class MainActivity : AppCompatActivity() {
         setStatusBarColor(Color.parseColor("#D9D2D9"), isLight = false, this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        initView()
-        initController()
-        observer()
+        initView() // setup UI + recycler
+        initController() // setup click listeners
     }
 
     private fun initView() {
+
+        // Adapter handles item click (edit/delete)
         taskAdapter = TaskAdapter(object : TaskAdapter.TaskClickListener {
             override fun onEdit(task: Task) {
                 bottomSheet(task)
@@ -45,29 +46,31 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
+
         binding.taskRecycler.adapter = taskAdapter
         viewModel.tasks.observe(this) { list ->
             taskAdapter.submitList(list)
         }
 
+        // Load initial data
         viewModel.loadTasks()
 
     }
 
     private fun initController() {
+
+        // Open add task bottom sheet
         binding.addBtn.setOnClickListener {
             bottomSheet()
         }
 
+        // Search filter on typing
         binding.etSearch.addTextChangedListener { text ->
             viewModel.search(text.toString())
         }
 
     }
 
-    private fun observer() {
-
-    }
 
     private var bottomSheetDialog: BottomSheetDialog? = null
     private lateinit var bBinding: AddTaskItemBinding
@@ -84,7 +87,7 @@ class MainActivity : AppCompatActivity() {
         bottomSheetDialog?.setContentView(bBinding.root)
         bottomSheetDialog?.show()
 
-
+// If editing a task → prefill fields
         if (task != null) {
             bBinding.ivTitle.setText(task.title)
             bBinding.ivDesc.setText(task.description)
@@ -120,6 +123,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Basic input validation
     fun validateInputs(): Boolean {
         val title = bBinding.ivTitle.text.toString().trim()
         val desc = bBinding.ivDesc.text.toString().trim()

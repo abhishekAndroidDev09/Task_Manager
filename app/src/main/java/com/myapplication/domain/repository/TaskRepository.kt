@@ -1,6 +1,5 @@
 package com.myapplication.domain.repository
 
-import androidx.room.Query
 import com.myapplication.domain.model.Task
 
 interface TaskRepository {
